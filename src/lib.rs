@@ -92,7 +92,6 @@ pub use variable::Variable;
 ///     println!("{:?}", b);
 /// }
 /// ```
-
 pub struct LepTess {
     tess_api: tesseract::TessApi,
 }
