@@ -5,6 +5,10 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # Work around rust-lang/rust-bindgen#2682 on Ubuntu 26.04, where default clang is 21
+  # while clang-sys picks a newer preinstalled libclang (e.g. 22).
+  CLANG_PATH: /usr/bin/clang-21
+  LIBCLANG_PATH: /usr/lib/llvm-21/lib
 
 jobs:
   default:
@@ -17,7 +21,7 @@ jobs:
     - name: Get latest package data
       run: sudo apt-get update
     - name: Install tesseract
-      run: sudo apt-get install libleptonica-dev libtesseract-dev clang tesseract-ocr-eng
+      run: sudo apt-get install libleptonica-dev libtesseract-dev clang-21 libclang-21-dev tesseract-ocr-eng
     - uses: actions/checkout@v2
     - name: Build
       run: cargo build --verbose
