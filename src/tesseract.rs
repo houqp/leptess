@@ -92,6 +92,11 @@ impl TessApi {
         self.raw.set_page_seg_mode(mode)
     }
 
+    /// Get the current page segmentation mode.
+    pub fn get_page_seg_mode(&self) -> TessPageSegMode {
+        self.raw.get_page_seg_mode()
+    }
+
     pub fn recognize(&mut self) -> i32 {
         match self.raw.recognize() {
             Ok(()) => 0,

@@ -229,6 +229,30 @@ fn test_set_page_seg_mode_single_word() {
 }
 
 #[test]
+fn test_get_page_seg_mode() {
+    let mut lt = LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
+    lt.set_image("./tests/di.png").unwrap();
+
+    lt.set_page_seg_mode(TessPageSegMode_PSM_SINGLE_WORD);
+    assert_eq!(lt.get_page_seg_mode(), TessPageSegMode_PSM_SINGLE_WORD);
+
+    lt.set_page_seg_mode(TessPageSegMode_PSM_SINGLE_LINE);
+    assert_eq!(lt.get_page_seg_mode(), TessPageSegMode_PSM_SINGLE_LINE);
+}
+
+#[test]
+fn test_low_lvl_get_page_seg_mode() {
+    let path = Path::new("./tests/di.png");
+    let img = leptonica::pix_read(path).unwrap();
+
+    let mut api = tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+    api.set_image(&img);
+
+    api.set_page_seg_mode(TessPageSegMode_PSM_SINGLE_LINE);
+    assert_eq!(api.get_page_seg_mode(), TessPageSegMode_PSM_SINGLE_LINE);
+}
+
+#[test]
 fn test_low_lvl_set_page_seg_mode_single_line() {
     let path = Path::new("./tests/di.png");
     let img = leptonica::pix_read(path).unwrap();
