@@ -92,7 +92,6 @@ pub use variable::Variable;
 ///     println!("{:?}", b);
 /// }
 /// ```
-
 pub struct LepTess {
     tess_api: tesseract::TessApi,
 }
@@ -157,6 +156,19 @@ impl LepTess {
     /// ```
     pub fn set_page_seg_mode(&mut self, mode: TessPageSegMode) {
         self.tess_api.set_page_seg_mode(mode)
+    }
+
+    /// Get the current page segmentation mode.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
+    /// lt.set_page_seg_mode(leptess::capi::TessPageSegMode_PSM_SINGLE_LINE);
+    /// assert_eq!(lt.get_page_seg_mode(), leptess::capi::TessPageSegMode_PSM_SINGLE_LINE);
+    /// ```
+    pub fn get_page_seg_mode(&self) -> TessPageSegMode {
+        self.tess_api.get_page_seg_mode()
     }
 
     pub fn recognize(&mut self) -> i32 {
