@@ -53,8 +53,8 @@ mod variable;
 use std::ffi::CString;
 use std::os::raw::c_int;
 use std::path::Path;
-use tesseract::TessSetVariableError;
 pub use tesseract::TessPageSegMode;
+use tesseract::TessSetVariableError;
 pub use variable::Variable;
 
 /// High level wrapper for Tesseract and Leptonica

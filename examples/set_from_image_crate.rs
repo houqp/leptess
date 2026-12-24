@@ -8,11 +8,8 @@ use leptess::LepTess;
 fn main() {
     let img = image::open("./tests/di.png").unwrap();
     let mut tiff_buffer = Vec::new();
-    img.write_to(
-        &mut Cursor::new(&mut tiff_buffer),
-        image::ImageFormat::Tiff,
-    )
-    .unwrap();
+    img.write_to(&mut Cursor::new(&mut tiff_buffer), image::ImageFormat::Tiff)
+        .unwrap();
 
     let mut lt = LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
 

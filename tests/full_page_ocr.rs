@@ -1,11 +1,11 @@
 extern crate leptess;
 extern crate regex;
 
+use leptess::capi::{TessPageSegMode_PSM_SINGLE_LINE, TessPageSegMode_PSM_SINGLE_WORD};
 use leptess::{
     leptonica::{self, BoxGeometry},
     tesseract, LepTess, Variable,
 };
-use leptess::capi::{TessPageSegMode_PSM_SINGLE_WORD, TessPageSegMode_PSM_SINGLE_LINE};
 use regex::Regex;
 use std::path::Path;
 
