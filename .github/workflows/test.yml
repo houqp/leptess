@@ -14,6 +14,8 @@ jobs:
     steps:
     - name: Version information
       run: rustc --version; cargo --version
+    - name: Get latest package data
+      run: sudo apt-get update
     - name: Install tesseract
       run: sudo apt-get install libleptonica-dev libtesseract-dev clang tesseract-ocr-eng
     - uses: actions/checkout@v2
