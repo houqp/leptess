@@ -1,0 +1,9 @@
+(function() {
+    const implementors = Object.fromEntries([["leptonica_plumbing",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/convert/trait.AsMut.html\" title=\"trait core::convert::AsMut\">AsMut</a>&lt;<a class=\"struct\" href=\"leptonica_sys/struct.Box.html\" title=\"struct leptonica_sys::Box\">Box</a>&gt; for <a class=\"struct\" href=\"leptonica_plumbing/struct.Box.html\" title=\"struct leptonica_plumbing::Box\">Box</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/convert/trait.AsMut.html\" title=\"trait core::convert::AsMut\">AsMut</a>&lt;<a class=\"struct\" href=\"leptonica_sys/struct.Boxa.html\" title=\"struct leptonica_sys::Boxa\">Boxa</a>&gt; for <a class=\"struct\" href=\"leptonica_plumbing/struct.Boxa.html\" title=\"struct leptonica_plumbing::Boxa\">Boxa</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/convert/trait.AsMut.html\" title=\"trait core::convert::AsMut\">AsMut</a>&lt;<a class=\"struct\" href=\"leptonica_sys/struct.Pix.html\" title=\"struct leptonica_sys::Pix\">Pix</a>&gt; for <a class=\"struct\" href=\"leptonica_plumbing/struct.Pix.html\" title=\"struct leptonica_plumbing::Pix\">Pix</a>",0],["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/convert/trait.AsMut.html\" title=\"trait core::convert::AsMut\">AsMut</a>&lt;<a class=\"struct\" href=\"leptonica_sys/struct.Pixa.html\" title=\"struct leptonica_sys::Pixa\">Pixa</a>&gt; for <a class=\"struct\" href=\"leptonica_plumbing/struct.Pixa.html\" title=\"struct leptonica_plumbing::Pixa\">Pixa</a>",0]]]]);
+    if (window.register_implementors) {
+        window.register_implementors(implementors);
+    } else {
+        window.pending_implementors = implementors;
+    }
+})()
+//{"start":59,"fragment_lengths":[1544]}

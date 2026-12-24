@@ -1,27 +1,26 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="github crates-io docs-rs"><title>thiserror - Rust</title><link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/SourceSerif4-Regular-46f98efaafac5295.ttf.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/FiraSans-Regular-018c141bf0843ffd.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/FiraSans-Medium-8f9a781e4970d388.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/SourceCodePro-Regular-562dcc5011b6de7d.ttf.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/SourceSerif4-Bold-a2c9cd1067f8b328.ttf.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../static.files/SourceCodePro-Semibold-d899c5a5c4aeb14a.ttf.woff2"><link rel="stylesheet" href="../static.files/normalize-76eba96aa4d2e634.css"><link rel="stylesheet" href="../static.files/rustdoc-f3501f0f5ae15dfb.css" id="mainThemeStyle"><div id="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="thiserror" data-themes="" data-resource-suffix="" data-rustdoc-version="1.71.1 (eb26296b5 2023-08-03)" data-search-js="search-4926e5fc22a5646a.js" data-settings-js="settings-de11bff964e9d4e5.js" data-settings-css="settings-8c76f75bfb6bd192.css" data-theme-light-css="light-0f8c037637f9eb3e.css" data-theme-dark-css="dark-1097f8e92a01e3cf.css" data-theme-ayu-css="ayu-614652228113ac93.css" ></div><script src="../static.files/storage-62ce34ea385b278a.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-f0540c1d82cde29b.js"></script><noscript><link rel="stylesheet" media="(prefers-color-scheme:light)" href="../static.files/light-0f8c037637f9eb3e.css"><link rel="stylesheet" media="(prefers-color-scheme:dark)" href="../static.files/dark-1097f8e92a01e3cf.css"><link rel="stylesheet" href="../static.files/noscript-13285aec31fa243e.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-16x16-8b506e7a72182f1c.png"><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-422f7d1d52889060.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-2c020d218678b618.svg"></head><body class="rustdoc mod crate"><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="mobile-topbar"><button class="sidebar-menu-toggle">&#9776;</button><a class="logo-container" href="../thiserror/index.html"><img class="rust-logo" src="../static.files/rust-logo-151179464ae7ed46.svg" alt="logo"></a><h2></h2></nav><nav class="sidebar"><a class="logo-container" href="../thiserror/index.html"><img class="rust-logo" src="../static.files/rust-logo-151179464ae7ed46.svg" alt="logo"></a><h2 class="location"><a href="#">Crate thiserror</a></h2><div class="sidebar-elems"><ul class="block"><li class="version">Version 1.0.47</li><li><a id="all-types" href="all.html">All Items</a></li></ul><section><ul class="block"><li><a href="#derives">Derive Macros</a></li></ul></section></div></nav><main><div class="width-limiter"><nav class="sub"><form class="search-form"><span></span><input class="search-input" name="search" aria-label="Run search in the documentation" autocomplete="off" spellcheck="false" placeholder="Click or press ‘S’ to search, ‘?’ for more options…" type="search"><div id="help-button" title="help" tabindex="-1"><a href="../help.html">?</a></div><div id="settings-menu" tabindex="-1"><a href="../settings.html" title="settings"><img width="22" height="22" alt="Change settings" src="../static.files/wheel-7b819b6101059cd0.svg"></a></div></form></nav><section id="main-content" class="content"><div class="main-heading"><h1>Crate <a class="mod" href="#">thiserror</a><button id="copy-path" title="Copy item path to clipboard"><img src="../static.files/clipboard-7571035ce49a181d.svg" width="19" height="18" alt="Copy item path"></button></h1><span class="out-of-band"><a class="srclink" href="../src/thiserror/lib.rs.html#1-258">source</a> · <button id="toggle-all-docs" title="collapse all docs">[<span>&#x2212;</span>]</button></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p><a href="https://github.com/dtolnay/thiserror"><img src="https://img.shields.io/badge/github-8da0cb?style=for-the-badge&amp;labelColor=555555&amp;logo=github" alt="github" /></a> <a href="https://crates.io/crates/thiserror"><img src="https://img.shields.io/badge/crates.io-fc8d62?style=for-the-badge&amp;labelColor=555555&amp;logo=rust" alt="crates-io" /></a> <a href="https://docs.rs/thiserror"><img src="https://img.shields.io/badge/docs.rs-66c2a5?style=for-the-badge&amp;labelColor=555555&amp;logo=docs.rs" alt="docs-rs" /></a></p>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="github crates-io docs-rs"><title>thiserror - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="thiserror" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate thiserror</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../thiserror/index.html">thiserror</a><span class="version">1.0.69</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#details" title="Details">Details</a></li></ul><h3><a href="#derives">Crate Items</a></h3><ul class="block"><li><a href="#derives" title="Derive Macros">Derive Macros</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>thiserror</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/thiserror/lib.rs.html#1-290">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p><a href="https://github.com/dtolnay/thiserror"><img src="https://img.shields.io/badge/github-8da0cb?style=for-the-badge&amp;labelColor=555555&amp;logo=github" alt="github" /></a> <a href="https://crates.io/crates/thiserror"><img src="https://img.shields.io/badge/crates.io-fc8d62?style=for-the-badge&amp;labelColor=555555&amp;logo=rust" alt="crates-io" /></a> <a href="https://docs.rs/thiserror"><img src="https://img.shields.io/badge/docs.rs-66c2a5?style=for-the-badge&amp;labelColor=555555&amp;logo=docs.rs" alt="docs-rs" /></a></p>
 <br>
 <p>This library provides a convenient derive macro for the standard library’s
 <a href="https://doc.rust-lang.org/std/error/trait.Error.html"><code>std::error::Error</code></a> trait.</p>
 <br>
-<h2 id="example"><a href="#example">Example</a></h2>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>Example</h2>
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>thiserror::Error;
 
 <span class="attr">#[derive(Error, Debug)]
 </span><span class="kw">pub enum </span>DataStoreError {
-    <span class="attr">#[error(<span class="string">&quot;data store disconnected&quot;</span>)]
+    <span class="attr">#[error(<span class="string">"data store disconnected"</span>)]
     </span>Disconnect(<span class="attr">#[from] </span>io::Error),
-    <span class="attr">#[error(<span class="string">&quot;the data for key `{0}` is not available&quot;</span>)]
+    <span class="attr">#[error(<span class="string">"the data for key `{0}` is not available"</span>)]
     </span>Redaction(String),
-    <span class="attr">#[error(<span class="string">&quot;invalid header (expected {expected:?}, found {found:?})&quot;</span>)]
+    <span class="attr">#[error(<span class="string">"invalid header (expected {expected:?}, found {found:?})"</span>)]
     </span>InvalidHeader {
         expected: String,
         found: String,
     },
-    <span class="attr">#[error(<span class="string">&quot;unknown data store error&quot;</span>)]
+    <span class="attr">#[error(<span class="string">"unknown data store error"</span>)]
     </span>Unknown,
-}</code></pre></div>
-<br>
-<h2 id="details"><a href="#details">Details</a></h2>
+}</code></pre></div><br>
+<h2 id="details"><a class="doc-anchor" href="#details">§</a>Details</h2>
 <ul>
 <li>
 <p>Thiserror deliberately does not appear in your public API. You get the
@@ -35,21 +34,21 @@ structs.</p>
 </li>
 <li>
 <p>A <code>Display</code> impl is generated for your error if you provide
-<code>#[error(&quot;...&quot;)]</code> messages on the struct or each variant of your enum, as
+<code>#[error("...")]</code> messages on the struct or each variant of your enum, as
 shown above in the example.</p>
 <p>The messages support a shorthand for interpolating fields from the error.</p>
 <ul>
-<li><code>#[error(&quot;{var}&quot;)]</code> ⟶ <code>write!(&quot;{}&quot;, self.var)</code></li>
-<li><code>#[error(&quot;{0}&quot;)]</code> ⟶ <code>write!(&quot;{}&quot;, self.0)</code></li>
-<li><code>#[error(&quot;{var:?}&quot;)]</code> ⟶ <code>write!(&quot;{:?}&quot;, self.var)</code></li>
-<li><code>#[error(&quot;{0:?}&quot;)]</code> ⟶ <code>write!(&quot;{:?}&quot;, self.0)</code></li>
+<li><code>#[error("{var}")]</code> ⟶ <code>write!("{}", self.var)</code></li>
+<li><code>#[error("{0}")]</code> ⟶ <code>write!("{}", self.0)</code></li>
+<li><code>#[error("{var:?}")]</code> ⟶ <code>write!("{:?}", self.var)</code></li>
+<li><code>#[error("{0:?}")]</code> ⟶ <code>write!("{:?}", self.0)</code></li>
 </ul>
 <p>These shorthands can be used together with any additional format args,
 which may be arbitrary expressions. For example:</p>
 
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
 </span><span class="kw">pub enum </span>Error {
-    <span class="attr">#[error(<span class="string">&quot;invalid rdo_lookahead_frames {0} (expected &lt; {})&quot;</span>, i32::MAX)]
+    <span class="attr">#[error(<span class="string">"invalid rdo_lookahead_frames {0} (expected &lt; {})"</span>, i32::MAX)]
     </span>InvalidLookahead(u32),
 }</code></pre></div>
 <p>If one of the additional expression arguments needs to refer to a field of
@@ -58,28 +57,24 @@ as <code>.0</code>.</p>
 
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
 </span><span class="kw">pub enum </span>Error {
-    <span class="attr">#[error(<span class="string">&quot;first letter must be lowercase but was {:?}&quot;</span>, first_char(.<span class="number">0</span>))]
+    <span class="attr">#[error(<span class="string">"first letter must be lowercase but was {:?}"</span>, first_char(.<span class="number">0</span>))]
     </span>WrongCase(String),
-    <span class="attr">#[error(<span class="string">&quot;invalid index {idx}, expected at least {} and at most {}&quot;</span>, .limits.lo, .limits.hi)]
+    <span class="attr">#[error(<span class="string">"invalid index {idx}, expected at least {} and at most {}"</span>, .limits.lo, .limits.hi)]
     </span>OutOfBounds { idx: usize, limits: Limits },
-}</code></pre></div>
-</li>
+}</code></pre></div></li>
 <li>
-<p>A <code>From</code> impl is generated for each variant containing a <code>#[from]</code>
+<p>A <code>From</code> impl is generated for each variant that contains a <code>#[from]</code>
 attribute.</p>
-<p>Note that the variant must not contain any other fields beyond the source
-error and possibly a backtrace. A backtrace is captured from within the
-<code>From</code> impl if there is a field for it.</p>
+<p>The variant using <code>#[from]</code> must not contain any other fields beyond the
+source error (and possibly a backtrace — see below). Usually
+<code>#[from]</code> fields are unnamed, but <code>#[from]</code> is allowed on a named field
+too.</p>
 
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
 </span><span class="kw">pub enum </span>MyError {
-    Io {
-        <span class="attr">#[from]
-        </span>source: io::Error,
-        backtrace: Backtrace,
-    },
-}</code></pre></div>
-</li>
+    Io(<span class="attr">#[from] </span>io::Error),
+    Glob(<span class="attr">#[from] </span>globset::Error),
+}</code></pre></div></li>
 <li>
 <p>The Error trait’s <code>source()</code> method is implemented to return whichever
 field has a <code>#[source]</code> attribute or is named <code>source</code>, if any. This is
@@ -93,12 +88,12 @@ so you don’t ever need to specify both attributes.</p>
     msg: String,
     <span class="attr">#[source]  </span><span class="comment">// optional if field name is `source`
     </span>source: anyhow::Error,
-}</code></pre></div>
-</li>
+}</code></pre></div></li>
 <li>
 <p>The Error trait’s <code>provide()</code> method is implemented to provide whichever
 field has a type named <code>Backtrace</code>, if any, as a
-<code>std::backtrace::Backtrace</code>.</p>
+<code>std::backtrace::Backtrace</code>. Using <code>Backtrace</code> in errors requires a
+nightly compiler with Rust version 1.73 or newer.</p>
 
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::backtrace::Backtrace;
 
@@ -106,13 +101,13 @@ field has a type named <code>Backtrace</code>, if any, as a
 </span><span class="kw">pub struct </span>MyError {
     msg: String,
     backtrace: Backtrace,  <span class="comment">// automatically detected
-</span>}</code></pre></div>
-</li>
+</span>}</code></pre></div></li>
 <li>
 <p>If a field is both a source (named <code>source</code>, or has <code>#[source]</code> or
 <code>#[from]</code> attribute) <em>and</em> is marked <code>#[backtrace]</code>, then the Error
 trait’s <code>provide()</code> method is forwarded to the source’s <code>provide</code> so that
-both layers of the error share the same backtrace.</p>
+both layers of the error share the same backtrace. The <code>#[backtrace]</code>
+attribute requires a nightly compiler with Rust version 1.73 or newer.</p>
 
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
 </span><span class="kw">pub enum </span>MyError {
@@ -120,8 +115,19 @@ both layers of the error share the same backtrace.</p>
         <span class="attr">#[backtrace]
         </span>source: io::Error,
     },
-}</code></pre></div>
-</li>
+}</code></pre></div></li>
+<li>
+<p>For variants that use <code>#[from]</code> and also contain a <code>Backtrace</code> field, a
+backtrace is captured from within the <code>From</code> impl.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>MyError {
+    Io {
+        <span class="attr">#[from]
+        </span>source: io::Error,
+        backtrace: Backtrace,
+    },
+}</code></pre></div></li>
 <li>
 <p>Errors may use <code>error(transparent)</code> to forward the source and Display
 methods straight through to an underlying error without adding an
@@ -152,11 +158,10 @@ able to evolve without breaking the crate’s public API.</p>
 </span><span class="attr">#[derive(Error, Debug)]
 </span><span class="kw">enum </span>ErrorRepr {
     ...
-}</code></pre></div>
-</li>
+}</code></pre></div></li>
 <li>
 <p>See also the <a href="https://github.com/dtolnay/anyhow"><code>anyhow</code></a> library for a convenient single error type to use
 in application code.</p>
 </li>
 </ul>
-</div></details><h2 id="derives" class="small-section-header"><a href="#derives">Derive Macros</a></h2><ul class="item-table"><li><div class="item-name"><a class="derive" href="derive.Error.html" title="derive thiserror::Error">Error</a></div></li></ul></section></div></main></body></html>
+</div></details><h2 id="derives" class="section-header">Derive Macros<a href="#derives" class="anchor">§</a></h2><dl class="item-table"><dt><a class="derive" href="derive.Error.html" title="derive thiserror::Error">Error</a></dt></dl></section></div></main></body></html>
