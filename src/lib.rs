@@ -54,6 +54,7 @@ use std::ffi::CString;
 use std::os::raw::c_int;
 use std::path::Path;
 use tesseract::TessSetVariableError;
+pub use tesseract::TessPageSegMode;
 pub use variable::Variable;
 
 /// High level wrapper for Tesseract and Leptonica
@@ -142,6 +143,20 @@ impl LepTess {
         {
             self.tess_api.set_source_resolution(res)
         }
+    }
+
+    /// Set the current page segmentation mode.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
+    /// lt.set_page_seg_mode(leptess::capi::TessPageSegMode_PSM_SINGLE_LINE);
+    /// lt.set_image("./tests/di.png");
+    /// println!("{}", lt.get_utf8_text().unwrap());
+    /// ```
+    pub fn set_page_seg_mode(&mut self, mode: TessPageSegMode) {
+        self.tess_api.set_page_seg_mode(mode)
     }
 
     pub fn recognize(&mut self) -> i32 {

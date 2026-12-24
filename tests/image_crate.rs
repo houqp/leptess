@@ -11,7 +11,7 @@ fn test_read_pix() {
     let mut tiff_buffer = Vec::new();
     img.write_to(
         &mut Cursor::new(&mut tiff_buffer),
-        image::ImageOutputFormat::Tiff,
+        image::ImageFormat::Tiff,
     )
     .unwrap();
 

@@ -5,6 +5,7 @@ use leptess::{
     leptonica::{self, BoxGeometry},
     tesseract, LepTess, Variable,
 };
+use leptess::capi::{TessPageSegMode_PSM_SINGLE_WORD, TessPageSegMode_PSM_SINGLE_LINE};
 use regex::Regex;
 use std::path::Path;
 
@@ -195,6 +196,69 @@ fn test_low_lvl_invalid_data_path() {
 fn test_low_lvl_read_data_path_from_env() {
     std::env::set_var("TESSDATA_PREFIX", "./tests/tessdata");
     tesseract::TessApi::new(None, "eng").unwrap();
+}
+
+#[test]
+fn test_set_page_seg_mode_single_word() {
+    let mut lt = LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
+    lt.set_image("./tests/di.png").unwrap();
+
+    let boxes = lt
+        .get_component_boxes(leptess::capi::TessPageIteratorLevel_RIL_WORD, true)
+        .unwrap();
+
+    for b in &boxes {
+        // Restrict OCR to a single word and switch to single-word mode.
+        lt.set_rectangle_from_box(&b);
+        lt.set_page_seg_mode(TessPageSegMode_PSM_SINGLE_WORD);
+        let text = lt.get_utf8_text().unwrap();
+
+        assert_eq!(
+            BoxGeometry {
+                x: 118,
+                y: 5,
+                w: 17,
+                h: 11
+            },
+            b.get_geometry()
+        );
+        assert_eq!("IN\n", text);
+
+        break;
+    }
+}
+
+#[test]
+fn test_low_lvl_set_page_seg_mode_single_line() {
+    let path = Path::new("./tests/di.png");
+    let img = leptonica::pix_read(path).unwrap();
+
+    let mut api = tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+    api.set_image(&img);
+
+    let boxes = api
+        .get_component_images(leptess::capi::TessPageIteratorLevel_RIL_TEXTLINE, true)
+        .unwrap();
+
+    for b in &boxes {
+        // Restrict OCR to a single line and switch to single-line mode.
+        api.set_rectangle_from_box(&b);
+        api.set_page_seg_mode(TessPageSegMode_PSM_SINGLE_LINE);
+        let text = api.get_utf8_text().unwrap();
+
+        assert_eq!(
+            BoxGeometry {
+                x: 118,
+                y: 5,
+                w: 205,
+                h: 14
+            },
+            b.get_geometry()
+        );
+        assert_eq!("IN CONGRESS, JULY 4, 1776\n", text);
+
+        break;
+    }
 }
 
 #[test]

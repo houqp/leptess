@@ -15,8 +15,8 @@ tesseract-plumbing = "~0.11"
 thiserror = "1"
 
 [dev-dependencies]
-image = "0.24.7"
-regex = "1.4.3"
+image = "0.25"
+regex = "1.13"
 
 [features]
 default = ["tesseract_5_2"]

@@ -12,6 +12,8 @@ pub use capi::kMaxCredibleResolution as MAX_CREDIBLE_RESOLUTION;
 pub use capi::kMinCredibleResolution as MIN_CREDIBLE_RESOLUTION;
 use capi::{TessPageIteratorLevel, TessPageIteratorLevel_RIL_BLOCK};
 
+pub use capi::TessPageSegMode;
+
 #[derive(thiserror::Error, Debug, PartialEq)]
 #[error("TessInitError{{{}}}", .code)]
 pub struct TessInitError {
@@ -79,6 +81,15 @@ impl TessApi {
     /// Can be used to suppress "Warning: Invalid resolution 0 dpi." output.
     pub fn set_source_resolution(&mut self, res: i32) {
         self.raw.set_source_resolution(res)
+    }
+
+    /// Set the current page segmentation mode.
+    ///
+    /// Controls how Tesseract segments the image into regions, columns, blocks, lines, etc.
+    /// Use the `TessPageSegMode_PSM_*` constants (e.g. `TessPageSegMode_PSM_AUTO`,
+    /// `TessPageSegMode_PSM_SINGLE_LINE`) available from [`crate::capi`].
+    pub fn set_page_seg_mode(&mut self, mode: TessPageSegMode) {
+        self.raw.set_page_seg_mode(mode)
     }
 
     pub fn recognize(&mut self) -> i32 {
