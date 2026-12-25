@@ -34,10 +34,22 @@ pub enum TessSetImageError {
     DimensionsExceedImageSize(),
     #[error("Tess set_image image width exceeds bytes per line")]
     ImageWidthExceedsBytesPerLine(),
+    #[error("Tess set_image width, height and bytes per line must be positive")]
+    InvalidDimensions(),
+    #[error("Tess set_image unsupported bytes per pixel {0}, expected 0, 1, 3 or 4")]
+    UnsupportedPixelFormat(c_int),
 }
 
 /// Error `tesseract_plumbing` returns when raw pixel data fails validation.
 type SetImageSafetyError = tesseract_plumbing::TessBaseApiSetImageSafetyError;
+
+/// Converts an argument into the C string the Tesseract C API requires.
+///
+/// An interior NUL cannot be represented as a C string, so it is rejected before any
+/// initialization is attempted, reported as the same initialization error a failed init returns.
+fn cstr_arg(s: &str) -> Result<CString, TessInitError> {
+    CString::new(s).map_err(|_| TessInitError { code: -1 })
+}
 
 fn set_image_error(e: SetImageSafetyError) -> TessSetImageError {
     match e {
@@ -60,8 +72,8 @@ pub struct TessApi {
 
 impl TessApi {
     pub fn new<'a>(data_path: Option<&'a str>, lang: &'a str) -> Result<TessApi, TessInitError> {
-        let data_path_cstr = data_path.map(|dp| CString::new(dp).unwrap());
-        let lang = CString::new(lang).unwrap();
+        let data_path_cstr = data_path.map(cstr_arg).transpose()?;
+        let lang = cstr_arg(lang)?;
 
         let mut api = TessApi {
             raw: tesseract_plumbing::TessBaseApi::create(),
@@ -95,8 +107,8 @@ impl TessApi {
         lang: &str,
         oem: TessOcrEngineMode,
     ) -> Result<TessApi, TessInitError> {
-        let data_path_cstr = data_path.map(|dp| CString::new(dp).unwrap());
-        let lang = CString::new(lang).unwrap();
+        let data_path_cstr = data_path.map(cstr_arg).transpose()?;
+        let lang = cstr_arg(lang)?;
 
         let mut api = TessApi {
             raw: tesseract_plumbing::TessBaseApi::create(),
@@ -120,6 +132,11 @@ impl TessApi {
     ///
     /// Requires the `tesseract_5_2` feature, which is enabled by default.
     ///
+    /// # Errors
+    ///
+    /// [`TessInitError`] is returned when `data` is empty, when it is too large for the C API to
+    /// address, or when Tesseract rejects it.
+    ///
     /// # Example
     ///
     /// ```no_run
@@ -137,7 +154,14 @@ impl TessApi {
         lang: &str,
         oem: TessOcrEngineMode,
     ) -> Result<TessApi, TessInitError> {
-        let lang = CString::new(lang).unwrap();
+        let lang = cstr_arg(lang)?;
+
+        // The C API takes the length as a c_int, which plumbing obtains by casting, and Tesseract
+        // reads `data` as a file path whenever that length is zero. Both cases would make it read
+        // memory that this slice does not provide.
+        if data.is_empty() || data.len() > c_int::MAX as usize {
+            return Err(TessInitError { code: -1 });
+        }
 
         let mut api = TessApi {
             raw: tesseract_plumbing::TessBaseApi::create(),
@@ -160,8 +184,24 @@ impl TessApi {
 
     /// Provide an image for Tesseract to recognize from raw, uncompressed pixel data.
     ///
-    /// `bytes_per_pixel` is 0 for 1-bit monochrome images, where `bytes_per_line` holds the
-    /// padded row size in bytes. For other images the row size is `width * bytes_per_pixel`.
+    /// `bytes_per_pixel` selects the pixel format, and only these values are supported:
+    ///
+    /// | `bytes_per_pixel` | format |
+    /// | --- | --- |
+    /// | 0 | 1-bit monochrome, `bytes_per_line` holds the padded row size in bytes |
+    /// | 1 | grayscale, 8 bits per pixel |
+    /// | 3 | 24 bits per pixel |
+    /// | 4 | 32 bits per pixel |
+    ///
+    /// For other images the row size is `width * bytes_per_pixel`.
+    ///
+    /// # Errors
+    ///
+    /// [`TessSetImageError::InvalidDimensions`] is returned when `width`, `height` or
+    /// `bytes_per_line` is not positive. [`TessSetImageError::UnsupportedPixelFormat`] is returned
+    /// for a `bytes_per_pixel` outside the table above. Neither case can describe an image that
+    /// Tesseract is able to read, and the native code would leave the api without pixels while
+    /// reporting success.
     ///
     /// # Example
     ///
@@ -180,6 +220,19 @@ impl TessApi {
         bytes_per_pixel: c_int,
         bytes_per_line: c_int,
     ) -> Result<(), TessSetImageError> {
+        // Negative dimensions can satisfy the arithmetic that plumbing uses to size the buffer
+        // (for example height * bytes_per_line and width * bytes_per_pixel both go negative), while
+        // the native call cannot build an image from them and still reports success.
+        if width <= 0 || height <= 0 || bytes_per_line <= 0 {
+            return Err(TessSetImageError::InvalidDimensions());
+        }
+
+        // The native copy understands 1, 8, 24 and 32 bit pixels only, and for any other value it
+        // reports an error without copying pixels, leaving the api with no image to recognize.
+        if !matches!(bytes_per_pixel, 0 | 1 | 3 | 4) {
+            return Err(TessSetImageError::UnsupportedPixelFormat(bytes_per_pixel));
+        }
+
         self.raw
             .set_image(image_data, width, height, bytes_per_pixel, bytes_per_line)
             .map_err(set_image_error)

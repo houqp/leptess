@@ -191,6 +191,32 @@ fn test_low_lvl_invalid_data_path() {
     assert_eq!(Some(tesseract::TessInitError { code: -1 }), re.err());
 }
 
+#[test]
+fn test_low_lvl_interior_nul_arguments() {
+    // an interior NUL cannot be handed to the C API, so it is reported instead of panicking
+    assert_eq!(
+        Some(tesseract::TessInitError { code: -1 }),
+        tesseract::TessApi::new(Some("./tests/tessdata"), "eng\0").err()
+    );
+    assert_eq!(
+        Some(tesseract::TessInitError { code: -1 }),
+        tesseract::TessApi::new(Some("./tests\0/tessdata"), "eng").err()
+    );
+    assert_eq!(
+        Some(tesseract::TessInitError { code: -1 }),
+        tesseract::TessApi::new_with_oem(
+            Some("./tests\0/tessdata"),
+            "eng",
+            leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+        )
+        .err()
+    );
+    assert_eq!(
+        Some(tesseract::TessInitError { code: -1 }),
+        LepTess::new(Some("./tests/tessdata"), "eng\0").err()
+    );
+}
+
 #[cfg(not(windows))]
 #[test]
 fn test_low_lvl_read_data_path_from_env() {
@@ -390,4 +416,26 @@ fn test_low_lvl_new_from_data() {
         leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
     );
     assert_eq!(Some(tesseract::TessInitError { code: -1 }), garbage.err());
+
+    // an interior NUL in the language name is rejected before initialization
+    assert_eq!(
+        Some(tesseract::TessInitError { code: -1 }),
+        tesseract::TessApi::new_from_data(
+            &data,
+            "eng\0",
+            leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+        )
+        .err()
+    );
+
+    // an empty buffer would reach the native overload that reads it as a file path
+    assert_eq!(
+        Some(tesseract::TessInitError { code: -1 }),
+        tesseract::TessApi::new_from_data(
+            &[],
+            "eng",
+            leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+        )
+        .err()
+    );
 }

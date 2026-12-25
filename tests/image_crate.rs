@@ -56,4 +56,39 @@ fn test_set_image_data() {
         api.set_image_data(&[0, 0, 0], 2, 2, 1, 2),
         Err(leptess::tesseract::TessSetImageError::DimensionsExceedImageSize())
     );
+
+    // dimensions that cannot describe an image are reported instead of loading nothing and
+    // reporting success
+    for (width, height, bytes_per_pixel, bytes_per_line) in
+        [(-3, -2, 1, -2), (0, 2, 1, 2), (2, 0, 1, 2), (2, 2, 1, 0)]
+    {
+        assert_eq!(
+            api.set_image_data(
+                &[0, 0, 0, 0],
+                width,
+                height,
+                bytes_per_pixel,
+                bytes_per_line
+            ),
+            Err(leptess::tesseract::TessSetImageError::InvalidDimensions())
+        );
+    }
+
+    // plumbing accepts a 16 bit pixel format, which Tesseract cannot copy
+    for bytes_per_pixel in [-1, 2, 5] {
+        assert_eq!(
+            api.set_image_data(&[255, 255], 1, 1, bytes_per_pixel, 2),
+            Err(leptess::tesseract::TessSetImageError::UnsupportedPixelFormat(bytes_per_pixel))
+        );
+    }
+
+    // a 1-bit image is still valid with bytes_per_pixel = 0 and a padded row size
+    api.set_image_data(&[0xff], 8, 1, 0, 1).unwrap();
+    assert_eq!(api.get_image_dimensions(), Some((8, 1)));
+
+    // the 24 and 32 bit formats are accepted
+    api.set_image_data(&[0; 12], 2, 2, 3, 6).unwrap();
+    assert_eq!(api.get_image_dimensions(), Some((2, 2)));
+    api.set_image_data(&[0; 16], 2, 2, 4, 8).unwrap();
+    assert_eq!(api.get_image_dimensions(), Some((2, 2)));
 }
