@@ -206,7 +206,8 @@ impl TessApi {
     /// The buffer and row bounds are checked here before calling into plumbing, using arithmetic
     /// that cannot overflow. [`TessSetImageError::DimensionsExceedMemory`] is returned when
     /// `height * bytes_per_line`, or the padded row size of a bitonal image, cannot be represented as
-    /// the `c_int` plumbing multiplies, [`TessSetImageError::DimensionsExceedImageSize`] when the
+    /// the `c_int` plumbing multiplies, when the `Pix` Leptonica allocates for the geometry cannot be
+    /// represented either, [`TessSetImageError::DimensionsExceedImageSize`] when the
     /// buffer size is larger than `image_data`, and
     /// [`TessSetImageError::ImageWidthExceedsBytesPerLine`] when `width` pixels do not fit in
     /// `bytes_per_line`.
@@ -284,6 +285,37 @@ impl TessApi {
         };
         if row_bytes > wide_line {
             return Err(TessSetImageError::ImageWidthExceedsBytesPerLine());
+        }
+
+        // The native call copies the pixels into a Leptonica `Pix` whose bit depth differs from
+        // `bytes_per_pixel`: 1, 8, 32 and 32 bits for `bytes_per_pixel` of 0, 1, 3 and 4. Leptonica
+        // derives its words per line from `width * depth` in a 32 bit int, then sizes the whole
+        // image from that, so a geometry that passes the buffer and row checks above can still make
+        // its own allocation arithmetic overflow or ask for a `Pix` larger than the ceiling plumbing
+        // can describe. Recompute the allocation Leptonica will attempt in `usize` and reject it here
+        // instead of letting the void native call leave the api without an image while returning a
+        // success it never earned. A 24 bit image needs a 32 bit `Pix`, so that allocation can exceed
+        // the input buffer by a third and clear the buffer bound while being unrepresentable there.
+        let depth_bits: usize = match bytes_per_pixel {
+            0 => 1,
+            1 => 8,
+            _ => 32,
+        };
+        // `width * depth` feeds Leptonica's `l_int32` words-per-line computation; above `c_int::MAX`
+        // that product overflows and corrupts the line length it allocates from. As a positive `c_int`
+        // product, `checked_mul` already fails on overflow, so `line_bits` is in range when it returns.
+        let line_bits = width
+            .checked_mul(depth_bits as c_int)
+            .ok_or(TessSetImageError::DimensionsExceedMemory())?;
+        // Words per line (rounded up from `line_bits`) times the height, in bytes, is the `Pix`
+        // buffer Leptonica allocates; keep it within the same `c_int` ceiling the buffer bound uses.
+        let words_per_line = (line_bits as usize).div_ceil(32);
+        let pix_size = words_per_line
+            .checked_mul(height as usize)
+            .and_then(|words| words.checked_mul(4))
+            .ok_or(TessSetImageError::DimensionsExceedMemory())?;
+        if pix_size > c_int::MAX as usize {
+            return Err(TessSetImageError::DimensionsExceedMemory());
         }
 
         self.raw
