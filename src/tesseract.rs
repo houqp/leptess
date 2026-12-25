@@ -207,8 +207,9 @@ impl TessApi {
     /// that cannot overflow. [`TessSetImageError::DimensionsExceedMemory`] is returned when
     /// `height * bytes_per_line`, or the padded row size of a bitonal image, cannot be represented as
     /// the `c_int` plumbing multiplies, when the `Pix` Leptonica allocates for the geometry cannot be
-    /// represented either, [`TessSetImageError::DimensionsExceedImageSize`] when the
-    /// buffer size is larger than `image_data`, and
+    /// represented either, or needs a row of `1 << 24` words or more, which is the row length
+    /// Leptonica refuses to create for any depth, [`TessSetImageError::DimensionsExceedImageSize`]
+    /// when the buffer size is larger than `image_data`, and
     /// [`TessSetImageError::ImageWidthExceedsBytesPerLine`] when `width` pixels do not fit in
     /// `bytes_per_line`.
     ///
@@ -310,6 +311,14 @@ impl TessApi {
         // Words per line (rounded up from `line_bits`) times the height, in bytes, is the `Pix`
         // buffer Leptonica allocates; keep it within the same `c_int` ceiling the buffer bound uses.
         let words_per_line = (line_bits as usize).div_ceil(32);
+        // Leptonica also caps a single row at 2^24 words, independently of the total size it can
+        // allocate, so a one line image needing 2^24 words asks for a 64 MiB `Pix` that clears the
+        // ceiling above and still gets nothing created. Tesseract does not check the copy target it
+        // is handed for a 24 or 32 bit image, so that null reaches its copy loop and crashes. Refuse
+        // the geometry here, for every depth, so the api keeps the error instead.
+        if words_per_line >= (1 << 24) {
+            return Err(TessSetImageError::DimensionsExceedMemory());
+        }
         let pix_size = words_per_line
             .checked_mul(height as usize)
             .and_then(|words| words.checked_mul(4))

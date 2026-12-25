@@ -146,3 +146,43 @@ fn test_set_image_data_overflow_bounds() {
     // after the rejected calls no image was loaded, so the api is left without pixels to read
     assert_eq!(api.get_image_dimensions(), None);
 }
+
+/// Leptonica refuses to create a `Pix` whose row needs `1 << 24` words or more, whatever the total
+/// allocation would be, and Tesseract 5.2.0 then copies into the result of that failed creation
+/// without checking it. A short image can ask for such a row while its `Pix` stays well under the
+/// size the wrapper bounds, so the row bound has to be enforced here too.
+#[test]
+fn test_set_image_data_words_per_line_bound() {
+    use leptess::tesseract::TessSetImageError;
+
+    let mut api = leptess::tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+
+    // Every supported format reaches the bound, at a width set by the depth of the `Pix` Leptonica
+    // builds rather than by `bytes_per_pixel`: 1 bit for a bitonal image, 8 for grayscale and 32 for
+    // both 24 and 32 bit input. Each buffer fully backs `height * bytes_per_line`, so the row bound
+    // is the only one of these geometries that the wrapper's other checks would have allowed.
+    for (width, bytes_per_pixel, bytes_per_line) in [
+        (536_870_912, 0, 67_108_864),
+        (67_108_864, 1, 67_108_864),
+        (16_777_216, 3, 50_331_648),
+        (16_777_216, 4, 67_108_864),
+    ] {
+        let image_data = vec![0u8; bytes_per_line as usize];
+        assert_eq!(
+            api.set_image_data(&image_data, width, 1, bytes_per_pixel, bytes_per_line),
+            Err(TessSetImageError::DimensionsExceedMemory()),
+            "width {width}, {bytes_per_pixel} bytes per pixel"
+        );
+    }
+
+    // The bound is exclusive: a row of exactly `(1 << 24) - 1` words is one Leptonica does create,
+    // so that geometry has to be rejected by the buffer bound instead of reaching the native call.
+    assert_eq!(
+        api.set_image_data(&[0u8; 1], 16_777_215, 1, 3, 50_331_645),
+        Err(TessSetImageError::DimensionsExceedImageSize())
+    );
+
+    // nothing was loaded by the rejected calls, and the api is not left pointing at a `Pix` that was
+    // never created
+    assert_eq!(api.get_image_dimensions(), None);
+}
