@@ -364,3 +364,30 @@ fn test_low_lvl_new_with_oem() {
     );
     assert_eq!(Some(tesseract::TessInitError { code: -1 }), invalid.err());
 }
+
+#[cfg(feature = "tesseract_5_2")]
+#[test]
+fn test_low_lvl_new_from_data() {
+    let data = std::fs::read("./tests/tessdata/eng.traineddata").unwrap();
+    let path = Path::new("./tests/di.png");
+    let img = leptonica::pix_read(path).unwrap();
+
+    let mut api = tesseract::TessApi::new_from_data(
+        &data,
+        "eng",
+        leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+    )
+    .unwrap();
+    api.set_image(&img);
+
+    let text = api.get_utf8_text().unwrap();
+    assert!(text.contains("Declaration"));
+
+    // data that is not a valid traineddata file is rejected instead of crashing
+    let garbage = tesseract::TessApi::new_from_data(
+        b"not a traineddata file",
+        "eng",
+        leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+    );
+    assert_eq!(Some(tesseract::TessInitError { code: -1 }), garbage.err());
+}

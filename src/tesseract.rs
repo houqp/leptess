@@ -111,6 +111,44 @@ impl TessApi {
         }
     }
 
+    /// Start Tesseract from language data that is already in memory, with an explicit OCR engine
+    /// mode.
+    ///
+    /// `data` holds the contents of a `.traineddata` file and `lang` names the language it
+    /// provides, so no `tessdata` directory is needed on disk. Use the
+    /// `TessOcrEngineMode_OEM_*` constants available from [`crate::capi`].
+    ///
+    /// Requires the `tesseract_5_2` feature, which is enabled by default.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// let data = std::fs::read("./tests/tessdata/eng.traineddata").unwrap();
+    /// let api = leptess::tesseract::TessApi::new_from_data(
+    ///     &data,
+    ///     "eng",
+    ///     leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+    /// )
+    /// .unwrap();
+    /// ```
+    #[cfg(feature = "tesseract_5_2")]
+    pub fn new_from_data(
+        data: &[u8],
+        lang: &str,
+        oem: TessOcrEngineMode,
+    ) -> Result<TessApi, TessInitError> {
+        let lang = CString::new(lang).unwrap();
+
+        let mut api = TessApi {
+            raw: tesseract_plumbing::TessBaseApi::create(),
+        };
+
+        match api.raw.init_1(data, Some(lang.as_ref()), oem) {
+            Err(tesseract_plumbing::TessBaseApiInitError()) => Err(TessInitError { code: -1 }),
+            Ok(()) => Ok(api),
+        }
+    }
+
     /// Provide an image for Tesseract to recognize.
     ///
     /// set_image clears all recognition results, and sets the rectangle to the full image, so it
