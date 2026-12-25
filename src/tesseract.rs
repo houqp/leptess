@@ -205,9 +205,11 @@ impl TessApi {
     ///
     /// The buffer and row bounds are checked here before calling into plumbing, using arithmetic
     /// that cannot overflow. [`TessSetImageError::DimensionsExceedMemory`] is returned when
-    /// `height * bytes_per_line` cannot be represented, [`TessSetImageError::DimensionsExceedImageSize`]
-    /// when that size is larger than `image_data`, and [`TessSetImageError::ImageWidthExceedsBytesPerLine`]
-    /// when `width` pixels do not fit in `bytes_per_line`.
+    /// `height * bytes_per_line`, or the padded row size of a bitonal image, cannot be represented as
+    /// the `c_int` plumbing multiplies, [`TessSetImageError::DimensionsExceedImageSize`] when the
+    /// buffer size is larger than `image_data`, and
+    /// [`TessSetImageError::ImageWidthExceedsBytesPerLine`] when `width` pixels do not fit in
+    /// `bytes_per_line`.
     ///
     /// # Example
     ///
@@ -239,6 +241,14 @@ impl TessApi {
             return Err(TessSetImageError::UnsupportedPixelFormat(bytes_per_pixel));
         }
 
+        // Plumbing compares `width` against `bytes_per_line * 8` for a bitonal image, and that
+        // stride in bits is a `c_int` product which overflows once `bytes_per_line` holds more than
+        // `c_int::MAX` bits: it panics in an overflow-checked build and wraps otherwise. The `usize`
+        // row check further down cannot rule that stride out, so reject it here instead.
+        if bytes_per_pixel == 0 && bytes_per_line > c_int::MAX / 8 {
+            return Err(TessSetImageError::DimensionsExceedMemory());
+        }
+
         // Plumbing sizes the buffer and the row by multiplying `c_int` values, where a large
         // geometry can wrap to a small positive value and pass its checks, letting Tesseract read
         // `height * bytes_per_line` bytes from a slice that is much shorter. Recompute both bounds
@@ -251,6 +261,14 @@ impl TessApi {
         let buffer_size = wide_height
             .checked_mul(wide_line)
             .ok_or(TessSetImageError::DimensionsExceedMemory())?;
+
+        // Plumbing recomputes this size as a `c_int` product, so a size above `c_int::MAX` can only
+        // overflow there: it panics in an overflow-checked build, and once it wraps it either rejects
+        // a fully backed buffer or passes plumbing's own bound. A size that does fit is computed
+        // exactly, since both factors are positive.
+        if buffer_size > c_int::MAX as usize {
+            return Err(TessSetImageError::DimensionsExceedMemory());
+        }
         if buffer_size > image_data.len() {
             return Err(TessSetImageError::DimensionsExceedImageSize());
         }

@@ -120,6 +120,29 @@ fn test_set_image_data_overflow_bounds() {
         Err(TessSetImageError::ImageWidthExceedsBytesPerLine())
     );
 
+    // A buffer a 64 bit machine can back with a real slice, but that plumbing can only compute as a
+    // wrapping `c_int`: 512 * 4_194_304 is 2 GiB, above `c_int::MAX`. Overflow checking panics inside
+    // plumbing, and a release build either reports a fully backed buffer as out of memory or lets the
+    // wrapped size pass its own bound. The wrapper refuses the geometry up front.
+    assert_eq!(
+        api.set_image_data(&[0u8; 8], 1, 512, 1, 4_194_304),
+        Err(TessSetImageError::DimensionsExceedMemory())
+    );
+
+    // For a bitonal image plumbing compares `width` against `bytes_per_line * 8`, so a stride of
+    // 268_435_456 bytes, one more than `c_int::MAX / 8`, overflows that product. One bit per pixel
+    // fits the stride easily, so the stride is the only reason this is not handed to plumbing.
+    assert_eq!(
+        api.set_image_data(&[0u8; 1], 1, 1, 0, 268_435_456),
+        Err(TessSetImageError::DimensionsExceedMemory())
+    );
+    // A stride of exactly `c_int::MAX / 8` bits is not refused on that account: the buffer bound is
+    // the check that rejects this call, which it would also do for a supported pixel format.
+    assert_eq!(
+        api.set_image_data(&[0u8; 1], 1, 1, 0, 268_435_455),
+        Err(TessSetImageError::DimensionsExceedImageSize())
+    );
+
     // after the rejected calls no image was loaded, so the api is left without pixels to read
     assert_eq!(api.get_image_dimensions(), None);
 }
