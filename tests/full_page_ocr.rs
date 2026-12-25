@@ -300,3 +300,67 @@ fn test_set_variable() {
         lines.nth(14).unwrap()
     );
 }
+
+#[test]
+fn test_low_lvl_set_variable() {
+    let path = Path::new("./tests/di.png");
+    let img = leptonica::pix_read(path).unwrap();
+
+    let mut api = tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+    api.set_variable(Variable::TesseditCharBlacklist, "aeiou")
+        .unwrap();
+    api.set_image(&img);
+
+    let text = api.get_utf8_text().unwrap();
+
+    let mut lines = text.lines();
+    assert_eq!(
+        "W hld ths trths t b slf-vdnt, tht ll mn",
+        lines.nth(14).unwrap()
+    );
+
+    // unknown variables are rejected instead of silently ignored
+    assert_eq!(
+        api.set_variable(Variable::TesseditCharBlacklist, "\0"),
+        Err(tesseract::TessSetVariableError())
+    );
+}
+
+#[test]
+fn test_low_lvl_all_word_confidences() {
+    let path = Path::new("./tests/di.png");
+    let img = leptonica::pix_read(path).unwrap();
+
+    let mut api = tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+    api.set_image(&img);
+    assert_eq!(api.recognize(), 0);
+
+    let confidences = api.all_word_confidences().unwrap();
+    assert!(!confidences.is_empty());
+    assert!(confidences.iter().all(|c| (0..=100).contains(c)));
+    assert!((0..=100).contains(&api.mean_text_conf()));
+}
+
+#[test]
+fn test_low_lvl_new_with_oem() {
+    let path = Path::new("./tests/di.png");
+    let img = leptonica::pix_read(path).unwrap();
+
+    let mut api = tesseract::TessApi::new_with_oem(
+        Some("./tests/tessdata"),
+        "eng",
+        leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+    )
+    .unwrap();
+    api.set_image(&img);
+
+    let text = api.get_utf8_text().unwrap();
+    assert!(text.contains("Declaration"));
+
+    let invalid = tesseract::TessApi::new_with_oem(
+        Some("tests_foo"),
+        "eng",
+        leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+    );
+    assert_eq!(Some(tesseract::TessInitError { code: -1 }), invalid.err());
+}

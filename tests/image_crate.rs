@@ -28,3 +28,32 @@ fn test_read_pix() {
         lines.nth(0).unwrap()
     );
 }
+
+#[test]
+fn test_set_image_data() {
+    let img = image::open("./tests/di.png").unwrap().to_luma8();
+
+    let mut api = leptess::tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+    api.set_image_data(
+        img.as_raw(),
+        img.width() as i32,
+        img.height() as i32,
+        1,
+        img.width() as i32,
+    )
+    .unwrap();
+
+    let text = api.get_utf8_text().unwrap();
+
+    let mut lines = text.lines();
+    assert_eq!(
+        "We hold these truths to be self-evident, that all men",
+        lines.nth(14).unwrap()
+    );
+
+    // the buffer must be large enough for the given dimensions
+    assert_eq!(
+        api.set_image_data(&[0, 0, 0], 2, 2, 1, 2),
+        Err(leptess::tesseract::TessSetImageError::DimensionsExceedImageSize())
+    );
+}

@@ -1,6 +1,7 @@
 //! Low level wrapper for Tesseract C API
 
 use crate::leptonica::BoxGeometry;
+use crate::variable::Variable;
 
 use super::leptonica;
 use std::os::raw::c_int;
@@ -12,6 +13,7 @@ pub use capi::kMaxCredibleResolution as MAX_CREDIBLE_RESOLUTION;
 pub use capi::kMinCredibleResolution as MIN_CREDIBLE_RESOLUTION;
 use capi::{TessPageIteratorLevel, TessPageIteratorLevel_RIL_BLOCK};
 
+pub use capi::TessOcrEngineMode;
 pub use capi::TessPageSegMode;
 
 #[derive(thiserror::Error, Debug, PartialEq)]
@@ -23,6 +25,33 @@ pub struct TessInitError {
 #[derive(thiserror::Error, Debug, PartialEq)]
 #[error("Tess set_variable returned false")]
 pub struct TessSetVariableError();
+
+#[derive(thiserror::Error, Debug, PartialEq)]
+pub enum TessSetImageError {
+    #[error("Tess set_image image dimensions exceed available memory")]
+    DimensionsExceedMemory(),
+    #[error("Tess set_image image dimensions exceed the given image data")]
+    DimensionsExceedImageSize(),
+    #[error("Tess set_image image width exceeds bytes per line")]
+    ImageWidthExceedsBytesPerLine(),
+}
+
+/// Error `tesseract_plumbing` returns when raw pixel data fails validation.
+type SetImageSafetyError = tesseract_plumbing::TessBaseApiSetImageSafetyError;
+
+fn set_image_error(e: SetImageSafetyError) -> TessSetImageError {
+    match e {
+        SetImageSafetyError::DimensionsExceedMemory() => {
+            TessSetImageError::DimensionsExceedMemory()
+        }
+        SetImageSafetyError::DimensionsExceedImageSize() => {
+            TessSetImageError::DimensionsExceedImageSize()
+        }
+        SetImageSafetyError::ImageWidthExceedsBytesPerLine() => {
+            TessSetImageError::ImageWidthExceedsBytesPerLine()
+        }
+    }
+}
 
 #[derive(Debug)]
 pub struct TessApi {
@@ -47,6 +76,41 @@ impl TessApi {
         }
     }
 
+    /// Start Tesseract with an explicit OCR engine mode.
+    ///
+    /// Use the `TessOcrEngineMode_OEM_*` constants available from [`crate::capi`].
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// let api = leptess::tesseract::TessApi::new_with_oem(
+    ///     Some("./tests/tessdata"),
+    ///     "eng",
+    ///     leptess::capi::TessOcrEngineMode_OEM_LSTM_ONLY,
+    /// )
+    /// .unwrap();
+    /// ```
+    pub fn new_with_oem(
+        data_path: Option<&str>,
+        lang: &str,
+        oem: TessOcrEngineMode,
+    ) -> Result<TessApi, TessInitError> {
+        let data_path_cstr = data_path.map(|dp| CString::new(dp).unwrap());
+        let lang = CString::new(lang).unwrap();
+
+        let mut api = TessApi {
+            raw: tesseract_plumbing::TessBaseApi::create(),
+        };
+
+        match api
+            .raw
+            .init_4(data_path_cstr.as_deref(), Some(lang.as_ref()), oem)
+        {
+            Err(tesseract_plumbing::TessBaseApiInitError()) => Err(TessInitError { code: -1 }),
+            Ok(()) => Ok(api),
+        }
+    }
+
     /// Provide an image for Tesseract to recognize.
     ///
     /// set_image clears all recognition results, and sets the rectangle to the full image, so it
@@ -54,6 +118,33 @@ impl TessApi {
     /// recognition.
     pub fn set_image(&mut self, img: &leptonica::Pix) {
         self.raw.set_image_2(&img.raw)
+    }
+
+    /// Provide an image for Tesseract to recognize from raw, uncompressed pixel data.
+    ///
+    /// `bytes_per_pixel` is 0 for 1-bit monochrome images, where `bytes_per_line` holds the
+    /// padded row size in bytes. For other images the row size is `width * bytes_per_pixel`.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use leptess::tesseract::TessApi;
+    ///
+    /// // a 2x2 grayscale image
+    /// let mut api = TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+    /// api.set_image_data(&[0, 0, 0, 0], 2, 2, 1, 2).unwrap();
+    /// ```
+    pub fn set_image_data(
+        &mut self,
+        image_data: &[u8],
+        width: c_int,
+        height: c_int,
+        bytes_per_pixel: c_int,
+        bytes_per_line: c_int,
+    ) -> Result<(), TessSetImageError> {
+        self.raw
+            .set_image(image_data, width, height, bytes_per_pixel, bytes_per_line)
+            .map_err(set_image_error)
     }
 
     /// Get the dimensions of the currently loaded image, or None if no image is loaded.
@@ -169,6 +260,37 @@ impl TessApi {
 
     pub fn mean_text_conf(&self) -> i32 {
         self.raw.mean_text_conf()
+    }
+
+    /// Get the confidence value (0 to 100) of every recognized word, in reading order.
+    ///
+    /// Recognition runs on demand, so this also works without calling [`Self::recognize`] first.
+    /// Returns `None` when Tesseract cannot produce the confidence array, for example when no
+    /// image has been set.
+    pub fn all_word_confidences(&self) -> Option<Vec<i32>> {
+        match self.raw.all_word_confidences() {
+            Ok(confs) => Some(confs.as_slice().to_vec()),
+            Err(_) => None,
+        }
+    }
+
+    /// Set the value of an internal Tesseract parameter.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// let mut api = leptess::tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+    /// api.set_variable(leptess::Variable::TesseditCharBlacklist, "xyz").unwrap();
+    /// ```
+    pub fn set_variable(
+        &mut self,
+        name: Variable,
+        value: &str,
+    ) -> Result<(), TessSetVariableError> {
+        let value = CString::new(value).map_err(|_| TessSetVariableError())?;
+        self.raw
+            .set_variable(name.as_cstr(), &value)
+            .map_err(|_| TessSetVariableError())
     }
 
     pub fn get_regions(&self) -> Option<leptonica::Boxa> {
