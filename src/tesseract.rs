@@ -203,6 +203,12 @@ impl TessApi {
     /// Tesseract is able to read, and the native code would leave the api without pixels while
     /// reporting success.
     ///
+    /// The buffer and row bounds are checked here before calling into plumbing, using arithmetic
+    /// that cannot overflow. [`TessSetImageError::DimensionsExceedMemory`] is returned when
+    /// `height * bytes_per_line` cannot be represented, [`TessSetImageError::DimensionsExceedImageSize`]
+    /// when that size is larger than `image_data`, and [`TessSetImageError::ImageWidthExceedsBytesPerLine`]
+    /// when `width` pixels do not fit in `bytes_per_line`.
+    ///
     /// # Example
     ///
     /// ```no_run
@@ -231,6 +237,35 @@ impl TessApi {
         // reports an error without copying pixels, leaving the api with no image to recognize.
         if !matches!(bytes_per_pixel, 0 | 1 | 3 | 4) {
             return Err(TessSetImageError::UnsupportedPixelFormat(bytes_per_pixel));
+        }
+
+        // Plumbing sizes the buffer and the row by multiplying `c_int` values, where a large
+        // geometry can wrap to a small positive value and pass its checks, letting Tesseract read
+        // `height * bytes_per_line` bytes from a slice that is much shorter. Recompute both bounds
+        // in `usize`, which holds any positive `c_int`, so the products cannot wrap.
+        let wide_width = width as usize;
+        let wide_height = height as usize;
+        let wide_line = bytes_per_line as usize;
+
+        // The native call reads exactly `height * bytes_per_line` bytes from `image_data`.
+        let buffer_size = wide_height
+            .checked_mul(wide_line)
+            .ok_or(TessSetImageError::DimensionsExceedMemory())?;
+        if buffer_size > image_data.len() {
+            return Err(TessSetImageError::DimensionsExceedImageSize());
+        }
+
+        // A row must hold `width` pixels: one bit each for `bytes_per_pixel == 0`, otherwise
+        // `bytes_per_pixel` bytes each. If the pixels run past `bytes_per_line`, the native call
+        // reads the next row's bytes and, for the last row, past the end of the buffer.
+        let row_bytes = match bytes_per_pixel {
+            0 => wide_width.div_ceil(8),
+            bytes_per_pixel => wide_width
+                .checked_mul(bytes_per_pixel as usize)
+                .ok_or(TessSetImageError::ImageWidthExceedsBytesPerLine())?,
+        };
+        if row_bytes > wide_line {
+            return Err(TessSetImageError::ImageWidthExceedsBytesPerLine());
         }
 
         self.raw

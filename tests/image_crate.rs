@@ -86,9 +86,40 @@ fn test_set_image_data() {
     api.set_image_data(&[0xff], 8, 1, 0, 1).unwrap();
     assert_eq!(api.get_image_dimensions(), Some((8, 1)));
 
-    // the 24 and 32 bit formats are accepted
+    // the 24 and 32 bit formats are accepted; the 32 bit case uses dimensions that differ from
+    // the 24 bit one, so its assertion cannot be satisfied by the image the earlier call left
     api.set_image_data(&[0; 12], 2, 2, 3, 6).unwrap();
     assert_eq!(api.get_image_dimensions(), Some((2, 2)));
-    api.set_image_data(&[0; 16], 2, 2, 4, 8).unwrap();
-    assert_eq!(api.get_image_dimensions(), Some((2, 2)));
+    api.set_image_data(&[0; 16], 4, 1, 4, 16).unwrap();
+    assert_eq!(api.get_image_dimensions(), Some((4, 1)));
+}
+
+/// Geometry whose `c_int` products wrap in plumbing must be rejected before reaching the native
+/// call, which would otherwise read `height * bytes_per_line` bytes from a far shorter slice.
+#[test]
+fn test_set_image_data_overflow_bounds() {
+    use leptess::tesseract::TessSetImageError;
+
+    let mut api = leptess::tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
+
+    // `height * bytes_per_line` wraps to zero as a `c_int`, so plumbing sees a zero-sized image
+    // and accepts a one byte buffer; the native call would read four gigabytes out of bounds.
+    // The wrapper bounds the buffer in `usize` instead, so the only outcome is an error.
+    let res = api.set_image_data(&[0u8; 1], 1, 65536, 1, 65536);
+    assert!(matches!(
+        res,
+        Err(TessSetImageError::DimensionsExceedImageSize())
+            | Err(TessSetImageError::DimensionsExceedMemory())
+    ));
+
+    // `width * bytes_per_pixel` wraps to a negative `c_int`, so plumbing's row check passes and
+    // the native call would read `width * bytes_per_pixel` bytes from a four byte buffer. The
+    // wrapper computes the row in `usize`, where it is plainly larger than `bytes_per_line`.
+    assert_eq!(
+        api.set_image_data(&[0u8; 4], 600_000_000, 1, 4, 4),
+        Err(TessSetImageError::ImageWidthExceedsBytesPerLine())
+    );
+
+    // after the rejected calls no image was loaded, so the api is left without pixels to read
+    assert_eq!(api.get_image_dimensions(), None);
 }
