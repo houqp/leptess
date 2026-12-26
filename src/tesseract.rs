@@ -28,13 +28,13 @@ pub struct TessSetVariableError();
 #[derive(thiserror::Error, Debug, PartialEq)]
 pub enum TessSetImageError {
     #[error("Tess set_image image dimensions exceed available memory")]
-    DimensionsExceedMemory(),
+    DimensionsExceedMemory,
     #[error("Tess set_image image dimensions exceed the given image data")]
-    DimensionsExceedImageSize(),
+    DimensionsExceedImageSize,
     #[error("Tess set_image image width exceeds bytes per line")]
-    ImageWidthExceedsBytesPerLine(),
+    ImageWidthExceedsBytesPerLine,
     #[error("Tess set_image width, height and bytes per line must be positive")]
-    InvalidDimensions(),
+    InvalidDimensions,
     #[error("Tess set_image unsupported bytes per pixel {0}, expected 0, 1, 3 or 4")]
     UnsupportedPixelFormat(c_int),
 }
@@ -52,14 +52,12 @@ fn cstr_arg(s: &str) -> Result<CString, TessInitError> {
 
 fn set_image_error(e: SetImageSafetyError) -> TessSetImageError {
     match e {
-        SetImageSafetyError::DimensionsExceedMemory() => {
-            TessSetImageError::DimensionsExceedMemory()
-        }
+        SetImageSafetyError::DimensionsExceedMemory() => TessSetImageError::DimensionsExceedMemory,
         SetImageSafetyError::DimensionsExceedImageSize() => {
-            TessSetImageError::DimensionsExceedImageSize()
+            TessSetImageError::DimensionsExceedImageSize
         }
         SetImageSafetyError::ImageWidthExceedsBytesPerLine() => {
-            TessSetImageError::ImageWidthExceedsBytesPerLine()
+            TessSetImageError::ImageWidthExceedsBytesPerLine
         }
     }
 }
@@ -233,7 +231,7 @@ impl TessApi {
         // (for example height * bytes_per_line and width * bytes_per_pixel both go negative), while
         // the native call cannot build an image from them and still reports success.
         if width <= 0 || height <= 0 || bytes_per_line <= 0 {
-            return Err(TessSetImageError::InvalidDimensions());
+            return Err(TessSetImageError::InvalidDimensions);
         }
 
         // The native copy understands 1, 8, 24 and 32 bit pixels only, and for any other value it
@@ -247,7 +245,7 @@ impl TessApi {
         // `c_int::MAX` bits: it panics in an overflow-checked build and wraps otherwise. The `usize`
         // row check further down cannot rule that stride out, so reject it here instead.
         if bytes_per_pixel == 0 && bytes_per_line > c_int::MAX / 8 {
-            return Err(TessSetImageError::DimensionsExceedMemory());
+            return Err(TessSetImageError::DimensionsExceedMemory);
         }
 
         // Plumbing sizes the buffer and the row by multiplying `c_int` values, where a large
@@ -261,17 +259,17 @@ impl TessApi {
         // The native call reads exactly `height * bytes_per_line` bytes from `image_data`.
         let buffer_size = wide_height
             .checked_mul(wide_line)
-            .ok_or(TessSetImageError::DimensionsExceedMemory())?;
+            .ok_or(TessSetImageError::DimensionsExceedMemory)?;
 
         // Plumbing recomputes this size as a `c_int` product, so a size above `c_int::MAX` can only
         // overflow there: it panics in an overflow-checked build, and once it wraps it either rejects
         // a fully backed buffer or passes plumbing's own bound. A size that does fit is computed
         // exactly, since both factors are positive.
         if buffer_size > c_int::MAX as usize {
-            return Err(TessSetImageError::DimensionsExceedMemory());
+            return Err(TessSetImageError::DimensionsExceedMemory);
         }
         if buffer_size > image_data.len() {
-            return Err(TessSetImageError::DimensionsExceedImageSize());
+            return Err(TessSetImageError::DimensionsExceedImageSize);
         }
 
         // A row must hold `width` pixels: one bit each for `bytes_per_pixel == 0`, otherwise
@@ -281,10 +279,10 @@ impl TessApi {
             0 => wide_width.div_ceil(8),
             bytes_per_pixel => wide_width
                 .checked_mul(bytes_per_pixel as usize)
-                .ok_or(TessSetImageError::ImageWidthExceedsBytesPerLine())?,
+                .ok_or(TessSetImageError::ImageWidthExceedsBytesPerLine)?,
         };
         if row_bytes > wide_line {
-            return Err(TessSetImageError::ImageWidthExceedsBytesPerLine());
+            return Err(TessSetImageError::ImageWidthExceedsBytesPerLine);
         }
 
         // The native call copies the pixels into a Leptonica `Pix` whose bit depth differs from
@@ -306,7 +304,7 @@ impl TessApi {
         // product, `checked_mul` already fails on overflow, so `line_bits` is in range when it returns.
         let line_bits = width
             .checked_mul(depth_bits as c_int)
-            .ok_or(TessSetImageError::DimensionsExceedMemory())?;
+            .ok_or(TessSetImageError::DimensionsExceedMemory)?;
         // Words per line (rounded up from `line_bits`) times the height, in bytes, is the `Pix`
         // buffer Leptonica allocates; keep it within the same `c_int` ceiling the buffer bound uses.
         let words_per_line = (line_bits as usize).div_ceil(32);
@@ -316,14 +314,14 @@ impl TessApi {
         // is handed for a 24 or 32 bit image, so that null reaches its copy loop and crashes. Refuse
         // the geometry here, for every depth, so the api keeps the error instead.
         if words_per_line >= (1 << 24) {
-            return Err(TessSetImageError::DimensionsExceedMemory());
+            return Err(TessSetImageError::DimensionsExceedMemory);
         }
         let pix_size = words_per_line
             .checked_mul(height as usize)
             .and_then(|words| words.checked_mul(4))
-            .ok_or(TessSetImageError::DimensionsExceedMemory())?;
+            .ok_or(TessSetImageError::DimensionsExceedMemory)?;
         if pix_size > c_int::MAX as usize {
-            return Err(TessSetImageError::DimensionsExceedMemory());
+            return Err(TessSetImageError::DimensionsExceedMemory);
         }
 
         self.raw
@@ -451,7 +449,7 @@ impl TessApi {
     /// Recognition runs on demand, so this also works without calling [`Self::recognize`] first.
     /// Returns `None` when Tesseract cannot produce the confidence array, for example when no
     /// image has been set.
-    pub fn all_word_confidences(&self) -> Option<Vec<i32>> {
+    pub fn all_word_confidences(&mut self) -> Option<Vec<i32>> {
         match self.raw.all_word_confidences() {
             Ok(confs) => Some(confs.as_slice().to_vec()),
             Err(_) => None,

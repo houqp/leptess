@@ -51,7 +51,7 @@ fn test_set_image_data() {
     // the buffer must be large enough for the given dimensions
     assert_eq!(
         api.set_image_data(&[0, 0, 0], 2, 2, 1, 2),
-        Err(leptess::tesseract::TessSetImageError::DimensionsExceedImageSize())
+        Err(leptess::tesseract::TessSetImageError::DimensionsExceedImageSize)
     );
 
     // dimensions that cannot describe an image are reported instead of loading nothing and
@@ -67,7 +67,7 @@ fn test_set_image_data() {
                 bytes_per_pixel,
                 bytes_per_line
             ),
-            Err(leptess::tesseract::TessSetImageError::InvalidDimensions())
+            Err(leptess::tesseract::TessSetImageError::InvalidDimensions)
         );
     }
 
@@ -101,20 +101,18 @@ fn test_set_image_data_overflow_bounds() {
 
     // `height * bytes_per_line` wraps to zero as a `c_int`, so plumbing sees a zero-sized image
     // and accepts a one byte buffer; the native call would read four gigabytes out of bounds.
-    // The wrapper bounds the buffer in `usize` instead, so the only outcome is an error.
-    let res = api.set_image_data(&[0u8; 1], 1, 65536, 1, 65536);
-    assert!(matches!(
-        res,
-        Err(TessSetImageError::DimensionsExceedImageSize())
-            | Err(TessSetImageError::DimensionsExceedMemory())
-    ));
+    // The wrapper bounds the buffer in `usize` instead and rejects it before reaching plumbing.
+    assert_eq!(
+        api.set_image_data(&[0u8; 1], 1, 65536, 1, 65536),
+        Err(TessSetImageError::DimensionsExceedMemory)
+    );
 
     // `width * bytes_per_pixel` wraps to a negative `c_int`, so plumbing's row check passes and
     // the native call would read `width * bytes_per_pixel` bytes from a four byte buffer. The
     // wrapper computes the row in `usize`, where it is plainly larger than `bytes_per_line`.
     assert_eq!(
         api.set_image_data(&[0u8; 4], 600_000_000, 1, 4, 4),
-        Err(TessSetImageError::ImageWidthExceedsBytesPerLine())
+        Err(TessSetImageError::ImageWidthExceedsBytesPerLine)
     );
 
     // A buffer a 64 bit machine can back with a real slice, but that plumbing can only compute as a
@@ -123,7 +121,7 @@ fn test_set_image_data_overflow_bounds() {
     // wrapped size pass its own bound. The wrapper refuses the geometry up front.
     assert_eq!(
         api.set_image_data(&[0u8; 8], 1, 512, 1, 4_194_304),
-        Err(TessSetImageError::DimensionsExceedMemory())
+        Err(TessSetImageError::DimensionsExceedMemory)
     );
 
     // For a bitonal image plumbing compares `width` against `bytes_per_line * 8`, so a stride of
@@ -131,13 +129,13 @@ fn test_set_image_data_overflow_bounds() {
     // fits the stride easily, so the stride is the only reason this is not handed to plumbing.
     assert_eq!(
         api.set_image_data(&[0u8; 1], 1, 1, 0, 268_435_456),
-        Err(TessSetImageError::DimensionsExceedMemory())
+        Err(TessSetImageError::DimensionsExceedMemory)
     );
     // A stride of exactly `c_int::MAX / 8` bits is not refused on that account: the buffer bound is
     // the check that rejects this call, which it would also do for a supported pixel format.
     assert_eq!(
         api.set_image_data(&[0u8; 1], 1, 1, 0, 268_435_455),
-        Err(TessSetImageError::DimensionsExceedImageSize())
+        Err(TessSetImageError::DimensionsExceedImageSize)
     );
 
     // after the rejected calls no image was loaded, so the api is left without pixels to read
@@ -167,7 +165,7 @@ fn test_set_image_data_words_per_line_bound() {
         let image_data = vec![0u8; bytes_per_line as usize];
         assert_eq!(
             api.set_image_data(&image_data, width, 1, bytes_per_pixel, bytes_per_line),
-            Err(TessSetImageError::DimensionsExceedMemory()),
+            Err(TessSetImageError::DimensionsExceedMemory),
             "width {width}, {bytes_per_pixel} bytes per pixel"
         );
     }
@@ -176,7 +174,7 @@ fn test_set_image_data_words_per_line_bound() {
     // so that geometry has to be rejected by the buffer bound instead of reaching the native call.
     assert_eq!(
         api.set_image_data(&[0u8; 1], 16_777_215, 1, 3, 50_331_645),
-        Err(TessSetImageError::DimensionsExceedImageSize())
+        Err(TessSetImageError::DimensionsExceedImageSize)
     );
 
     // nothing was loaded by the rejected calls, and the api is not left pointing at a `Pix` that was

@@ -344,7 +344,7 @@ fn test_low_lvl_set_variable() {
         lines.nth(14).unwrap()
     );
 
-    // unknown variables are rejected instead of silently ignored
+    // interior NUL values are rejected instead of panicking
     assert_eq!(
         api.set_variable(Variable::TesseditCharBlacklist, "\0"),
         Err(tesseract::TessSetVariableError())
@@ -357,13 +357,19 @@ fn test_low_lvl_all_word_confidences() {
     let img = leptonica::pix_read(path).unwrap();
 
     let mut api = tesseract::TessApi::new(Some("./tests/tessdata"), "eng").unwrap();
-    api.set_image(&img);
-    assert_eq!(api.recognize(), 0);
+    assert_eq!(api.all_word_confidences(), None);
 
+    api.set_image(&img);
     let confidences = api.all_word_confidences().unwrap();
     assert!(!confidences.is_empty());
     assert!(confidences.iter().all(|c| (0..=100).contains(c)));
     assert!((0..=100).contains(&api.mean_text_conf()));
+
+    assert_eq!(api.recognize(), 0);
+    assert_eq!(
+        api.all_word_confidences().as_deref(),
+        Some(confidences.as_slice())
+    );
 }
 
 #[test]
