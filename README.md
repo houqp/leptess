@@ -59,7 +59,7 @@ cargo test
 
 ```rust
 let mut lt = leptess::LepTess::new(None, "eng").unwrap();
-lt.set_image("path/to/page.bmp");
+lt.set_image("path/to/page.bmp").unwrap();
 println!("{}", lt.get_utf8_text().unwrap());
 ```
 

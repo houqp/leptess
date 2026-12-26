@@ -8,7 +8,7 @@
 //!
 //! ```rust,no_run
 //! let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-//! lt.set_image("./tests/di.png");
+//! lt.set_image("./tests/di.png").unwrap();
 //! println!("{}", lt.get_utf8_text().unwrap());
 //! ```
 //!
@@ -62,7 +62,7 @@ pub use variable::Variable;
 ///
 /// ```
 /// let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-/// lt.set_image("./tests/di.png");
+/// lt.set_image("./tests/di.png").unwrap();
 /// println!("{}", lt.get_utf8_text().unwrap());
 /// ```
 ///
@@ -70,7 +70,7 @@ pub use variable::Variable;
 ///
 /// ```
 /// # let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-/// # lt.set_image("./tests/di.png");
+/// # lt.set_image("./tests/di.png").unwrap();
 /// lt.set_rectangle(10, 10, 200, 60);
 /// println!("{}", lt.get_utf8_text().unwrap());
 /// ```
@@ -79,7 +79,7 @@ pub use variable::Variable;
 ///
 /// ```
 /// # let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-/// # lt.set_image("./tests/di.png");
+/// # lt.set_image("./tests/di.png").unwrap();
 /// let boxes = lt.get_component_boxes(
 ///     leptess::capi::TessPageIteratorLevel_RIL_WORD,
 ///     true,
@@ -148,7 +148,7 @@ impl LepTess {
     /// ```no_run
     /// let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
     /// lt.set_page_seg_mode(leptess::capi::TessPageSegMode_PSM_SINGLE_LINE);
-    /// lt.set_image("./tests/di.png");
+    /// lt.set_image("./tests/di.png").unwrap();
     /// println!("{}", lt.get_utf8_text().unwrap());
     /// ```
     pub fn set_page_seg_mode(&mut self, mode: TessPageSegMode) {
@@ -190,7 +190,7 @@ impl LepTess {
     ///
     /// ```no_run
     /// let mut lt = leptess::LepTess::new(None, "eng").unwrap();
-    /// lt.set_image("./tests/di.png");
+    /// lt.set_image("./tests/di.png").unwrap();
     /// println!("{}", lt.get_utf8_text().unwrap());
     /// ```
     pub fn get_utf8_text(&mut self) -> Result<String, std::str::Utf8Error> {
@@ -240,7 +240,7 @@ impl LepTess {
     ///
     /// ```no_run
     /// let mut lt = leptess::LepTess::new(None, "eng").unwrap();
-    /// lt.set_image("./tests/di.png");
+    /// lt.set_image("./tests/di.png").unwrap();
     /// let boxes = lt.get_component_boxes(
     ///     leptess::capi::TessPageIteratorLevel_RIL_WORD,
     ///     true,
