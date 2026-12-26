@@ -12,4 +12,4 @@ variables_list.txt:
 	tesseract --print-parameters > $@
 
 src/variable.rs: variables_list.txt build_variables.py
-	python build_variables.py < variables_list.txt | rustfmt > $@
+	python3 build_variables.py < variables_list.txt | rustfmt --edition 2024 > $@

@@ -52,8 +52,8 @@ class Variable:
                 capitalize_next = False
         return output
 
-    def name_as_c_str_byte_literal(self):
-        return f"b\"{str_to_rust_literal_chars(self.name)}\\0\""
+    def name_as_c_str_literal(self):
+        return f"c\"{str_to_rust_literal_chars(self.name)}\""
     
     def example_as_rust_literal(self):
         return str_to_rust_literal_chars(self.example)
@@ -97,11 +97,11 @@ print()
 print("impl Variable {")
 print("    /// Get the variable's name as used by Tesseract")
 print("    pub fn as_cstr(&self) -> &'static CStr {")
-print("        CStr::from_bytes_with_nul(match self {")
+print("        match self {")
 
 for variable in variables:
-    print(f"            Variable::{variable.name_as_enum()} => {variable.name_as_c_str_byte_literal()},")
+    print(f"            Variable::{variable.name_as_enum()} => {variable.name_as_c_str_literal()},")
 
-print("        }).unwrap()")
+print("        }")
 print("    }")
 print("}")
