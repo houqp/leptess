@@ -48,7 +48,6 @@ pub mod leptonica;
 pub mod tesseract;
 mod variable;
 
-use std::ffi::CString;
 use std::os::raw::c_int;
 use std::path::Path;
 pub use tesseract::TessPageSegMode;
@@ -272,9 +271,6 @@ impl LepTess {
         name: Variable,
         value: &str,
     ) -> Result<(), TessSetVariableError> {
-        self.tess_api
-            .raw
-            .set_variable(name.as_cstr(), &CString::new(value).unwrap())
-            .map_err(|_| TessSetVariableError())
+        self.tess_api.set_variable(name, value)
     }
 }
