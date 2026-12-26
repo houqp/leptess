@@ -22,7 +22,7 @@ fn test_read_pix() {
     );
     assert_eq!(
         "are created equal, that they are endowed by their",
-        lines.nth(0).unwrap()
+        lines.next().unwrap()
     );
 }
 

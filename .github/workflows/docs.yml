@@ -23,12 +23,12 @@ jobs:
     - name: Get latest package data
       run: sudo apt-get update
     - name: Install tesseract
-      run: sudo apt-get install libleptonica-dev libtesseract-dev clang-21 libclang-21-dev tesseract-ocr-eng
-    - uses: actions/checkout@v2
+      run: sudo apt-get install -y libleptonica-dev libtesseract-dev clang-21 libclang-21-dev tesseract-ocr-eng
+    - uses: actions/checkout@v4
     - name: Generate docs
       run: cargo doc
     - name: Deploy 🚀
-      uses: JamesIves/github-pages-deploy-action@4.1.3
+      uses: JamesIves/github-pages-deploy-action@v4
       with:
         branch: gh-pages # The branch the action should deploy to.
         folder: target/doc # The folder the action should deploy.

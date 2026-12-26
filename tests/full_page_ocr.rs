@@ -28,7 +28,7 @@ fn test_get_text() {
     );
     assert_eq!(
         "are created equal, that they are endowed by their",
-        lines.nth(0).unwrap()
+        lines.next().unwrap()
     );
 }
 
@@ -94,7 +94,7 @@ fn test_ocr_iterate_word() {
         .get_component_boxes(leptess::capi::TessPageIteratorLevel_RIL_WORD, true)
         .unwrap();
 
-    for b in &boxes {
+    if let Some(b) = (&boxes).into_iter().next() {
         lt.set_rectangle_from_box(&b);
         let text = lt.get_utf8_text().unwrap();
 
@@ -108,8 +108,6 @@ fn test_ocr_iterate_word() {
             b.get_geometry()
         );
         assert_eq!("IN\n", text);
-
-        break;
     }
 
     let mut iter = boxes.into_iter();
@@ -139,7 +137,7 @@ fn test_low_lvl_get_text() {
     );
     assert_eq!(
         "are created equal, that they are endowed by their",
-        lines.nth(0).unwrap()
+        lines.next().unwrap()
     );
 }
 
@@ -155,7 +153,7 @@ fn test_low_lvl_ocr_iterate_word() {
         .get_component_images(leptess::capi::TessPageIteratorLevel_RIL_WORD, true)
         .unwrap();
 
-    for b in &boxes {
+    if let Some(b) = (&boxes).into_iter().next() {
         api.set_rectangle_from_box(&b);
         let text = api.get_utf8_text().unwrap();
 
@@ -169,8 +167,6 @@ fn test_low_lvl_ocr_iterate_word() {
             b.get_geometry()
         );
         assert_eq!("IN\n", text);
-
-        break;
     }
 
     let mut iter = boxes.into_iter();
@@ -232,7 +228,7 @@ fn test_set_page_seg_mode_single_word() {
         .get_component_boxes(leptess::capi::TessPageIteratorLevel_RIL_WORD, true)
         .unwrap();
 
-    for b in &boxes {
+    if let Some(b) = (&boxes).into_iter().next() {
         // Restrict OCR to a single word and switch to single-word mode.
         lt.set_rectangle_from_box(&b);
         lt.set_page_seg_mode(TessPageSegMode_PSM_SINGLE_WORD);
@@ -248,8 +244,6 @@ fn test_set_page_seg_mode_single_word() {
             b.get_geometry()
         );
         assert_eq!("IN\n", text);
-
-        break;
     }
 }
 
@@ -289,7 +283,7 @@ fn test_low_lvl_set_page_seg_mode_single_line() {
         .get_component_images(leptess::capi::TessPageIteratorLevel_RIL_TEXTLINE, true)
         .unwrap();
 
-    for b in &boxes {
+    if let Some(b) = (&boxes).into_iter().next() {
         // Restrict OCR to a single line and switch to single-line mode.
         api.set_rectangle_from_box(&b);
         api.set_page_seg_mode(TessPageSegMode_PSM_SINGLE_LINE);
@@ -305,8 +299,6 @@ fn test_low_lvl_set_page_seg_mode_single_line() {
             b.get_geometry()
         );
         assert_eq!("IN CONGRESS, JULY 4, 1776\n", text);
-
-        break;
     }
 }
 

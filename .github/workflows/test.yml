@@ -1,7 +1,8 @@
 name: Test
 
 on:
-  push
+  push:
+  pull_request:
 
 env:
   CARGO_TERM_COLOR: always
@@ -21,12 +22,12 @@ jobs:
     - name: Get latest package data
       run: sudo apt-get update
     - name: Install tesseract
-      run: sudo apt-get install libleptonica-dev libtesseract-dev clang-21 libclang-21-dev tesseract-ocr-eng
-    - uses: actions/checkout@v2
+      run: sudo apt-get install -y libleptonica-dev libtesseract-dev clang-21 libclang-21-dev tesseract-ocr-eng
+    - uses: actions/checkout@v4
     - name: Build
       run: cargo build --verbose
     - name: Lint code
-      run: cargo clippy
+      run: cargo clippy --all-targets
     - name: Run tests
       run: cargo test --verbose
     - name: Check formatting
