@@ -12,7 +12,7 @@ license = "MIT"
 documentation = "https://houqp.github.io/leptess/leptess/index.html"
 
 [dependencies]
-tesseract-plumbing = "~0.14"
+tesseract-plumbing = "~0.15"
 thiserror = "2"
 
 [dev-dependencies]
