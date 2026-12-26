@@ -10,6 +10,14 @@ readme = "README.md"
 keywords = ["leptonica", "tesseract", "ocr", "image"]
 license = "MIT"
 documentation = "https://houqp.github.io/leptess/leptess/index.html"
+exclude = [
+    ".github/",
+    ".gitignore",
+    "Makefile",
+    "build_variables.py",
+    "variables_list.txt",
+    "tests/",
+]
 
 [dependencies]
 tesseract-plumbing = "~0.15"
