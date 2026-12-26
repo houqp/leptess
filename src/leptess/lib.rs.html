@@ -8,7 +8,7 @@
 <a href=#8 id=8 data-nosnippet>8</a>//!
 <a href=#9 id=9 data-nosnippet>9</a>//! ```rust,no_run
 <a href=#10 id=10 data-nosnippet>10</a>//! let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-<a href=#11 id=11 data-nosnippet>11</a>//! lt.set_image("./tests/di.png");
+<a href=#11 id=11 data-nosnippet>11</a>//! lt.set_image("./tests/di.png").unwrap();
 <a href=#12 id=12 data-nosnippet>12</a>//! println!("{}", lt.get_utf8_text().unwrap());
 <a href=#13 id=13 data-nosnippet>13</a>//! ```
 <a href=#14 id=14 data-nosnippet>14</a>//!
@@ -62,7 +62,7 @@
 <a href=#62 id=62 data-nosnippet>62</a>///
 <a href=#63 id=63 data-nosnippet>63</a>/// ```
 <a href=#64 id=64 data-nosnippet>64</a>/// let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-<a href=#65 id=65 data-nosnippet>65</a>/// lt.set_image("./tests/di.png");
+<a href=#65 id=65 data-nosnippet>65</a>/// lt.set_image("./tests/di.png").unwrap();
 <a href=#66 id=66 data-nosnippet>66</a>/// println!("{}", lt.get_utf8_text().unwrap());
 <a href=#67 id=67 data-nosnippet>67</a>/// ```
 <a href=#68 id=68 data-nosnippet>68</a>///
@@ -70,7 +70,7 @@
 <a href=#70 id=70 data-nosnippet>70</a>///
 <a href=#71 id=71 data-nosnippet>71</a>/// ```
 <a href=#72 id=72 data-nosnippet>72</a>/// # let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-<a href=#73 id=73 data-nosnippet>73</a>/// # lt.set_image("./tests/di.png");
+<a href=#73 id=73 data-nosnippet>73</a>/// # lt.set_image("./tests/di.png").unwrap();
 <a href=#74 id=74 data-nosnippet>74</a>/// lt.set_rectangle(10, 10, 200, 60);
 <a href=#75 id=75 data-nosnippet>75</a>/// println!("{}", lt.get_utf8_text().unwrap());
 <a href=#76 id=76 data-nosnippet>76</a>/// ```
@@ -79,7 +79,7 @@
 <a href=#79 id=79 data-nosnippet>79</a>///
 <a href=#80 id=80 data-nosnippet>80</a>/// ```
 <a href=#81 id=81 data-nosnippet>81</a>/// # let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
-<a href=#82 id=82 data-nosnippet>82</a>/// # lt.set_image("./tests/di.png");
+<a href=#82 id=82 data-nosnippet>82</a>/// # lt.set_image("./tests/di.png").unwrap();
 <a href=#83 id=83 data-nosnippet>83</a>/// let boxes = lt.get_component_boxes(
 <a href=#84 id=84 data-nosnippet>84</a>///     leptess::capi::TessPageIteratorLevel_RIL_WORD,
 <a href=#85 id=85 data-nosnippet>85</a>///     true,
@@ -148,7 +148,7 @@
 <a href=#148 id=148 data-nosnippet>148</a>    /// ```no_run
 <a href=#149 id=149 data-nosnippet>149</a>    /// let mut lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
 <a href=#150 id=150 data-nosnippet>150</a>    /// lt.set_page_seg_mode(leptess::capi::TessPageSegMode_PSM_SINGLE_LINE);
-<a href=#151 id=151 data-nosnippet>151</a>    /// lt.set_image("./tests/di.png");
+<a href=#151 id=151 data-nosnippet>151</a>    /// lt.set_image("./tests/di.png").unwrap();
 <a href=#152 id=152 data-nosnippet>152</a>    /// println!("{}", lt.get_utf8_text().unwrap());
 <a href=#153 id=153 data-nosnippet>153</a>    /// ```
 <a href=#154 id=154 data-nosnippet>154</a>    </span><span class="kw">pub fn </span>set_page_seg_mode(<span class="kw-2">&amp;mut </span><span class="self">self</span>, mode: TessPageSegMode) {
@@ -190,7 +190,7 @@
 <a href=#190 id=190 data-nosnippet>190</a>    ///
 <a href=#191 id=191 data-nosnippet>191</a>    /// ```no_run
 <a href=#192 id=192 data-nosnippet>192</a>    /// let mut lt = leptess::LepTess::new(None, "eng").unwrap();
-<a href=#193 id=193 data-nosnippet>193</a>    /// lt.set_image("./tests/di.png");
+<a href=#193 id=193 data-nosnippet>193</a>    /// lt.set_image("./tests/di.png").unwrap();
 <a href=#194 id=194 data-nosnippet>194</a>    /// println!("{}", lt.get_utf8_text().unwrap());
 <a href=#195 id=195 data-nosnippet>195</a>    /// ```
 <a href=#196 id=196 data-nosnippet>196</a>    </span><span class="kw">pub fn </span>get_utf8_text(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;String, std::str::Utf8Error&gt; {
@@ -240,7 +240,7 @@
 <a href=#240 id=240 data-nosnippet>240</a>    ///
 <a href=#241 id=241 data-nosnippet>241</a>    /// ```no_run
 <a href=#242 id=242 data-nosnippet>242</a>    /// let mut lt = leptess::LepTess::new(None, "eng").unwrap();
-<a href=#243 id=243 data-nosnippet>243</a>    /// lt.set_image("./tests/di.png");
+<a href=#243 id=243 data-nosnippet>243</a>    /// lt.set_image("./tests/di.png").unwrap();
 <a href=#244 id=244 data-nosnippet>244</a>    /// let boxes = lt.get_component_boxes(
 <a href=#245 id=245 data-nosnippet>245</a>    ///     leptess::capi::TessPageIteratorLevel_RIL_WORD,
 <a href=#246 id=246 data-nosnippet>246</a>    ///     true,

@@ -4,7 +4,7 @@
 memory safety:</p>
 
 <div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>lt = leptess::LepTess::new(<span class="prelude-val">Some</span>(<span class="string">"./tests/tessdata"</span>), <span class="string">"eng"</span>).unwrap();
-lt.set_image(<span class="string">"./tests/di.png"</span>);
+lt.set_image(<span class="string">"./tests/di.png"</span>).unwrap();
 <span class="macro">println!</span>(<span class="string">"{}"</span>, lt.get_utf8_text().unwrap());</code></pre></div>
 <p>It also exposes low level bindings to for flexibitliy and close mirroring of upstream C APIs:</p>
 
