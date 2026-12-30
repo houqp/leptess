@@ -15,6 +15,24 @@ use crate::capi::{TessPageIteratorLevel, TessPageIteratorLevel_RIL_BLOCK};
 pub use crate::capi::TessOcrEngineMode;
 pub use crate::capi::TessPageSegMode;
 
+/// Wrapper for [`Version`](https://tesseract-ocr.github.io/tessapi/5.x/a02438.html#a3785779c909fcdd77e24b340f5913e4b)
+///
+/// Returns the Tesseract version identifier as a static string.
+///
+/// # Errors
+///
+/// [`std::str::Utf8Error`] is returned when the version identifier reported by Tesseract is not
+/// valid UTF-8.
+///
+/// # Example
+///
+/// ```
+/// println!("{}", leptess::tesseract::version().unwrap());
+/// ```
+pub fn version() -> Result<&'static str, std::str::Utf8Error> {
+    tesseract_plumbing::version().to_str()
+}
+
 #[derive(thiserror::Error, Debug, PartialEq)]
 #[error("TessInitError{{{}}}", .code)]
 pub struct TessInitError {
@@ -263,6 +281,13 @@ impl TessApi {
     /// Get the current page segmentation mode.
     pub fn get_page_seg_mode(&self) -> TessPageSegMode {
         self.raw.get_page_seg_mode()
+    }
+
+    /// Wrapper for [`TessBaseAPIOem`](https://tesseract-ocr.github.io/tessapi/5.x/a00059.html#aff5817c4d7e56b1a6a191f073cae4858)
+    ///
+    /// Get the last requested OCR engine mode (defaults to `OEM_DEFAULT` before initialization).
+    pub fn get_oem(&self) -> TessOcrEngineMode {
+        self.raw.get_oem()
     }
 
     pub fn recognize(&mut self) -> i32 {

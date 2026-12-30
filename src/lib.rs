@@ -168,6 +168,18 @@ impl LepTess {
         self.tess_api.get_page_seg_mode()
     }
 
+    /// Get the last requested OCR engine mode (defaults to `OEM_DEFAULT` before initialization).
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// let lt = leptess::LepTess::new(Some("./tests/tessdata"), "eng").unwrap();
+    /// println!("{:?}", lt.get_oem());
+    /// ```
+    pub fn get_oem(&self) -> tesseract::TessOcrEngineMode {
+        self.tess_api.get_oem()
+    }
+
     pub fn recognize(&mut self) -> i32 {
         self.tess_api.recognize()
     }
