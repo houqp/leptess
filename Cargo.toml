@@ -1,6 +1,6 @@
 [package]
 name = "leptess"
-version = "0.18.2"
+version = "0.19.0"
 edition = "2024"
 authors = ["QP Hou <dave2008713@gmail.com>", "Chris Couzens <ccouzens@gmail.com>"]
 description = "Productive Rust binding for Tesseract and Leptonica."
