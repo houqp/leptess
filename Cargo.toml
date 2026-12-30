@@ -20,7 +20,7 @@ exclude = [
 ]
 
 [dependencies]
-tesseract-plumbing = "~0.15"
+tesseract-plumbing = "~0.16"
 thiserror = "2"
 
 [dev-dependencies]
